@@ -42,10 +42,14 @@ class IntSightsConnector(BaseConnector):
     INTSIGHTS_SEARCH_IOC_URL = INTSIGHTS_BASE_URL_V3 + "/iocs/ioc-by-value"
     INTSIGHTS_GET_API_VERSION_URL = INTSIGHTS_BASE_URL + "/api/version"
     INTSIGHTS_GET_ALERTS_LIST_URL = INTSIGHTS_BASE_URL + "/data/alerts/alerts-list"
-    INTSIGHTS_GET_COMPLETE_ALERT_URL = INTSIGHTS_BASE_URL + "/data/alerts/get-complete-alert/{alert_id}"
+    INTSIGHTS_GET_COMPLETE_ALERT_URL = (
+        INTSIGHTS_BASE_URL + "/data/alerts/get-complete-alert/{alert_id}"
+    )
     INTSIGHTS_CLOSE_ALERT_URL = INTSIGHTS_BASE_URL + "/data/alerts/close-alert/{alert_id}"
     INTSIGHTS_ALERT_TAKEDOWN_URL = INTSIGHTS_BASE_URL + "/data/alerts/takedown-request/{alert_id}"
-    INTSIGHTS_INVESTIGATION_LINK_URL = "https://dashboard.ti.insight.rapid7.com/#/tip/investigation/?q={ioc}"
+    INTSIGHTS_INVESTIGATION_LINK_URL = (
+        "https://dashboard.ti.insight.rapid7.com/#/tip/investigation/?q={ioc}"
+    )
     INTSIGHTS_ENRICH_IOC_URL = INTSIGHTS_BASE_URL + "/iocs/enrich"
 
     # Supported actions
@@ -67,21 +71,37 @@ class IntSightsConnector(BaseConnector):
     INTSIGHTS_ERROR_AUTH = "Authentication error"
     INTSIGHTS_ERROR_CLOSE_ALERT = "Failed to close alert ID {alert_id}"
     INTSIGHTS_ERROR_TAKEDOWN_ALERT = "Failed to takedown alert ID {alert_id}"
-    INTSIGHTS_ERROR_ENRICHMENT_TIMEOUT = "Enrichment calls timed out with the following last response: "
-    PHANTOM_ERROR_SAVE_CONTAINER = "An error occurred while creating container for IntSights alert ID {alert_id}"
-    PHANTOM_ERROR_SAVE_ARTIFACT = "An error occurred while creating artifact for IntSights alert ID {alert_id}"
+    INTSIGHTS_ERROR_ENRICHMENT_TIMEOUT = (
+        "Enrichment calls timed out with the following last response: "
+    )
+    PHANTOM_ERROR_SAVE_CONTAINER = (
+        "An error occurred while creating container for IntSights alert ID {alert_id}"
+    )
+    PHANTOM_ERROR_SAVE_ARTIFACT = (
+        "An error occurred while creating artifact for IntSights alert ID {alert_id}"
+    )
     INTSIGHTS_ERROR_UNABLE_TO_PARSE_JSON_RESPONSE = "Unable to parse response as JSON. {error}"
-    INTSIGHTS_ERROR_INVALID_RESPONSE = "Invalid response received from the server while fetching the list of alert ids"
+    INTSIGHTS_ERROR_INVALID_RESPONSE = (
+        "Invalid response received from the server while fetching the list of alert ids"
+    )
     INTSIGHTS_ERROR_QUOTA_EXCEEDED = "Enrichment API responded with a Quota exceeded message"
-    INTSIGHTS_ERROR_ENRICHMENT_FAILED = 'Enrichment API reponded with a "failed" message with reason: {reason}'
+    INTSIGHTS_ERROR_ENRICHMENT_FAILED = (
+        'Enrichment API reponded with a "failed" message with reason: {reason}'
+    )
 
     # Constants relating to 'get_error_message_from_exception'
-    ERROR_MESSAGE_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters."
+    ERROR_MESSAGE_UNAVAILABLE = (
+        "Error message unavailable. Please check the asset configuration and|or action parameters."
+    )
 
     # Constants relating to 'validate_integer'
     INTSIGHTS_VALID_INT_MESSAGE = "Please provide a valid integer value in the '{param}' parameter"
-    INTSIGHTS_NON_NEG_NON_ZERO_INT_MESSAGE = "Please provide a valid non-zero positive integer value in '{param}' parameter"
-    INTSIGHTS_NON_NEG_INT_MESSAGE = "Please provide a valid non-negative integer value in the '{param}' parameter"
+    INTSIGHTS_NON_NEG_NON_ZERO_INT_MESSAGE = (
+        "Please provide a valid non-zero positive integer value in '{param}' parameter"
+    )
+    INTSIGHTS_NON_NEG_INT_MESSAGE = (
+        "Please provide a valid non-negative integer value in the '{param}' parameter"
+    )
 
     def __init__(self):
         """Initialize global variables."""
@@ -128,23 +148,33 @@ class IntSightsConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return action_result.set_status(phantom.APP_ERROR, self.INTSIGHTS_VALID_INT_MESSAGE.format(param=key)), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, self.INTSIGHTS_VALID_INT_MESSAGE.format(param=key)
+                    ), None
 
                 parameter = int(parameter)
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, self.INTSIGHTS_VALID_INT_MESSAGE.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, self.INTSIGHTS_VALID_INT_MESSAGE.format(param=key)
+                ), None
 
             if parameter < 0:
-                return action_result.set_status(phantom.APP_ERROR, self.INTSIGHTS_NON_NEG_INT_MESSAGE.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, self.INTSIGHTS_NON_NEG_INT_MESSAGE.format(param=key)
+                ), None
             if not allow_zero and parameter == 0:
-                return action_result.set_status(phantom.APP_ERROR, self.INTSIGHTS_NON_NEG_NON_ZERO_INT_MESSAGE.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, self.INTSIGHTS_NON_NEG_NON_ZERO_INT_MESSAGE.format(param=key)
+                ), None
 
         return phantom.APP_SUCCESS, parameter
 
     def _validate_path_segment(self, action_result, parameter, key):
         parameter = str(parameter)
         if parameter in {".", ".."}:
-            return action_result.set_status(phantom.APP_ERROR, f"Please provide a valid value in the '{key}' parameter"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Please provide a valid value in the '{key}' parameter"
+            ), None
 
         return phantom.APP_SUCCESS, quote(parameter, safe="")
 
@@ -189,10 +219,14 @@ class IntSightsConnector(BaseConnector):
             response.raise_for_status()
         except requests.HTTPError as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, self.INTSIGHTS_ERROR_CONNECTION.format(error=error_message))
+            return action_result.set_status(
+                phantom.APP_ERROR, self.INTSIGHTS_ERROR_CONNECTION.format(error=error_message)
+            )
         except Exception as e:
             self.error_print("Something went wrong")
-            return action_result.set_status(phantom.APP_ERROR, self.INTSIGHTS_ERROR_CONNECTION.format(error=e))
+            return action_result.set_status(
+                phantom.APP_ERROR, self.INTSIGHTS_ERROR_CONNECTION.format(error=e)
+            )
 
         self.save_progress(self.INTSIGHTS_CONNECTION_SUCCESSFUL)
         return action_result.set_status(phantom.APP_SUCCESS)
@@ -203,18 +237,23 @@ class IntSightsConnector(BaseConnector):
         try:
             response = self._session.get(self.INTSIGHTS_SEARCH_IOC_URL, params={"iocValue": value})
             if response.status_code == 204:
-                return action_result.set_status(phantom.APP_SUCCESS, self.INTSIGHTS_ERROR_NO_CONTENT), None
+                return action_result.set_status(
+                    phantom.APP_SUCCESS, self.INTSIGHTS_ERROR_NO_CONTENT
+                ), None
             response.raise_for_status()
         except requests.HTTPError as e:
             error_message = unquote(self._get_error_message_from_exception(e))
-            return action_result.set_status(phantom.APP_ERROR, self.INTSIGHTS_ERROR_CONNECTION.format(error=error_message)), None
+            return action_result.set_status(
+                phantom.APP_ERROR, self.INTSIGHTS_ERROR_CONNECTION.format(error=error_message)
+            ), None
 
         try:
             ioc_data = response.json()
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
             return action_result.set_status(
-                phantom.APP_ERROR, self.INTSIGHTS_ERROR_UNABLE_TO_PARSE_JSON_RESPONSE.format(error=error_message)
+                phantom.APP_ERROR,
+                self.INTSIGHTS_ERROR_UNABLE_TO_PARSE_JSON_RESPONSE.format(error=error_message),
             ), None
 
         ioc_data["InvestigationLink"] = self.INTSIGHTS_INVESTIGATION_LINK_URL.format(ioc=value)
@@ -333,17 +372,24 @@ class IntSightsConnector(BaseConnector):
             try:
                 alert_ids = response.json()
                 if not isinstance(alert_ids, list):
-                    self.debug_print(f"{self.INTSIGHTS_ERROR_INVALID_RESPONSE}. Alert IDs: {alert_ids}")
-                    return action_result.set_status(phantom.APP_ERROR, self.INTSIGHTS_ERROR_INVALID_RESPONSE), []
+                    self.debug_print(
+                        f"{self.INTSIGHTS_ERROR_INVALID_RESPONSE}. Alert IDs: {alert_ids}"
+                    )
+                    return action_result.set_status(
+                        phantom.APP_ERROR, self.INTSIGHTS_ERROR_INVALID_RESPONSE
+                    ), []
             except Exception as e:
                 error_message = self._get_error_message_from_exception(e)
                 return action_result.set_status(
-                    phantom.APP_ERROR, self.INTSIGHTS_ERROR_UNABLE_TO_PARSE_JSON_RESPONSE.format(error=error_message)
+                    phantom.APP_ERROR,
+                    self.INTSIGHTS_ERROR_UNABLE_TO_PARSE_JSON_RESPONSE.format(error=error_message),
                 ), []
 
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, self.INTSIGHTS_ERROR_CONNECTION.format(error=error_message)), []
+            return action_result.set_status(
+                phantom.APP_ERROR, self.INTSIGHTS_ERROR_CONNECTION.format(error=error_message)
+            ), []
 
         return phantom.APP_SUCCESS, alert_ids
 
@@ -361,14 +407,20 @@ class IntSightsConnector(BaseConnector):
 
         try:
             for alert_id in alert_ids:
-                ret_val, encoded_alert_id = self._validate_path_segment(action_result, alert_id, "alert_id")
+                ret_val, encoded_alert_id = self._validate_path_segment(
+                    action_result, alert_id, "alert_id"
+                )
                 if phantom.is_fail(ret_val):
                     return action_result.get_status()
 
-                alert = self._session.get(self.INTSIGHTS_GET_COMPLETE_ALERT_URL.format(alert_id=encoded_alert_id)).json()
+                alert = self._session.get(
+                    self.INTSIGHTS_GET_COMPLETE_ALERT_URL.format(alert_id=encoded_alert_id)
+                ).json()
                 artifact = self._get_artifact(alert)
                 container = {
-                    "name": "{title} - {id}".format(title=alert.get("Details", {}).get("Title"), id=alert_id),
+                    "name": "{title} - {id}".format(
+                        title=alert.get("Details", {}).get("Title"), id=alert_id
+                    ),
                     "description": "Unresolved IntSights Alert",
                     "severity": alert.get("Details", {}).get("Severity"),
                     "source_data_identifier": alert_id,
@@ -379,7 +431,10 @@ class IntSightsConnector(BaseConnector):
                 if phantom.is_fail(status):
                     self.save_progress(self.PHANTOM_ERROR_SAVE_CONTAINER.format(alert_id=alert_id))
                     self.debug_print("Failed to save container", dump_object=container)
-                    return action_result.set_status(phantom.APP_ERROR, self.PHANTOM_ERROR_SAVE_CONTAINER.format(alert_id=alert_id))
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        self.PHANTOM_ERROR_SAVE_CONTAINER.format(alert_id=alert_id),
+                    )
 
                 artifact["container_id"] = container_id_
                 status, _message, _ = self.save_artifacts([artifact])
@@ -387,12 +442,17 @@ class IntSightsConnector(BaseConnector):
                 if phantom.is_fail(status):
                     self.save_progress(self.PHANTOM_ERROR_SAVE_ARTIFACT.format(alert_id=alert_id))
                     self.debug_print("Failed to save artifact", dump_object=artifact)
-                    return action_result.set_status(phantom.APP_ERROR, self.PHANTOM_ERROR_SAVE_ARTIFACT.format(alert_id=alert_id))
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        self.PHANTOM_ERROR_SAVE_ARTIFACT.format(alert_id=alert_id),
+                    )
 
             return action_result.set_status(phantom.APP_SUCCESS)
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Failed to get data {error_message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Failed to get data {error_message}"
+            )
 
     def _get_closure_json(self, param, action_result):
         closure_json = dict()
@@ -433,15 +493,21 @@ class IntSightsConnector(BaseConnector):
             return action_result.get_status()
 
         try:
-            response = self._session.patch(self.INTSIGHTS_CLOSE_ALERT_URL.format(alert_id=encoded_alert_id), json=closure_json)
+            response = self._session.patch(
+                self.INTSIGHTS_CLOSE_ALERT_URL.format(alert_id=encoded_alert_id), json=closure_json
+            )
             if response.status_code in [400, 403, 500]:
-                return action_result.set_status(phantom.APP_ERROR, self.INTSIGHTS_ERROR_CLOSE_ALERT.format(alert_id=alert_id))
+                return action_result.set_status(
+                    phantom.APP_ERROR, self.INTSIGHTS_ERROR_CLOSE_ALERT.format(alert_id=alert_id)
+                )
             response.raise_for_status()
             return action_result.set_status(phantom.APP_SUCCESS, "Successfully closed the alert")
         except Exception as e:
             self.error_print("Something went wrong")
             error_message = unquote(self._get_error_message_from_exception(e))
-            message = f"{self.INTSIGHTS_ERROR_TAKEDOWN_ALERT.format(alert_id=alert_id)}. {error_message}"
+            message = (
+                f"{self.INTSIGHTS_ERROR_TAKEDOWN_ALERT.format(alert_id=alert_id)}. {error_message}"
+            )
             return action_result.set_status(phantom.APP_ERROR, message)
 
     def _takedown_request(self, param):
@@ -453,15 +519,23 @@ class IntSightsConnector(BaseConnector):
             return action_result.get_status()
 
         try:
-            response = self._session.patch(self.INTSIGHTS_ALERT_TAKEDOWN_URL.format(alert_id=encoded_alert_id))
+            response = self._session.patch(
+                self.INTSIGHTS_ALERT_TAKEDOWN_URL.format(alert_id=encoded_alert_id)
+            )
             if response.status_code in [400, 403, 500]:
-                return action_result.set_status(phantom.APP_ERROR, self.INTSIGHTS_ERROR_TAKEDOWN_ALERT.format(alert_id=alert_id))
+                return action_result.set_status(
+                    phantom.APP_ERROR, self.INTSIGHTS_ERROR_TAKEDOWN_ALERT.format(alert_id=alert_id)
+                )
             response.raise_for_status()
-            return action_result.set_status(phantom.APP_SUCCESS, "Takedown request successfully executed")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "Takedown request successfully executed"
+            )
         except Exception as e:
             self.error_print("Something went wrong")
             error_message = unquote(self._get_error_message_from_exception(e))
-            message = f"{self.INTSIGHTS_ERROR_TAKEDOWN_ALERT.format(alert_id=alert_id)}. {error_message}"
+            message = (
+                f"{self.INTSIGHTS_ERROR_TAKEDOWN_ALERT.format(alert_id=alert_id)}. {error_message}"
+            )
             return action_result.set_status(phantom.APP_ERROR, message)
 
     def _enrich_ioc(self, param):
@@ -480,11 +554,15 @@ class IntSightsConnector(BaseConnector):
             try:
                 response = self._session.get(f"{self.INTSIGHTS_ENRICH_IOC_URL}/{encoded_ioc}")
                 if response.status_code == 204:
-                    return action_result.set_status(phantom.APP_SUCCESS, self.INTSIGHTS_ERROR_NO_CONTENT)
+                    return action_result.set_status(
+                        phantom.APP_SUCCESS, self.INTSIGHTS_ERROR_NO_CONTENT
+                    )
                 response.raise_for_status()
             except requests.HTTPError as e:
                 error_message = unquote(self._get_error_message_from_exception(e))
-                return action_result.set_status(phantom.APP_ERROR, self.INTSIGHTS_ERROR_CONNECTION.format(error=error_message))
+                return action_result.set_status(
+                    phantom.APP_ERROR, self.INTSIGHTS_ERROR_CONNECTION.format(error=error_message)
+                )
 
             try:
                 ioc_data = response.json()
@@ -500,10 +578,14 @@ class IntSightsConnector(BaseConnector):
             status = ioc_data["Status"]
 
             if status == "QuotaExceeded":
-                return action_result.set_status(phantom.APP_ERROR, self.INTSIGHTS_ERROR_QUOTA_EXCEEDED)
+                return action_result.set_status(
+                    phantom.APP_ERROR, self.INTSIGHTS_ERROR_QUOTA_EXCEEDED
+                )
 
             elif status == "Failed":
-                message = self.INTSIGHTS_ERROR_ENRICHMENT_FAILED.format(reason=ioc_data["FailedReason"])
+                message = self.INTSIGHTS_ERROR_ENRICHMENT_FAILED.format(
+                    reason=ioc_data["FailedReason"]
+                )
                 return action_result.set_status(phantom.APP_ERROR, message)
 
             elif status == "Done":
@@ -513,7 +595,9 @@ class IntSightsConnector(BaseConnector):
             else:
                 time.sleep(sleep_seconds)
 
-        self.debug_print("Timeout occured on the enrichment API calls, see data for link to ongoing investigation enrichment")
+        self.debug_print(
+            "Timeout occured on the enrichment API calls, see data for link to ongoing investigation enrichment"
+        )
         action_result.add_data(ioc_data)
         msg = "Timeout occured on the enrichment API calls, see data for link to ongoing investigation enrichment"
         return action_result.set_status(phantom.APP_SUCCESS, msg)
