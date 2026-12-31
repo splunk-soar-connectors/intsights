@@ -1,7 +1,7 @@
 # IntSights
 
 Publisher: IntSights <br>
-Connector Version: 4.2.3 <br>
+Connector Version: 4.2.4 <br>
 Product Vendor: IntSights <br>
 Product Name: IntSights Cyber Intelligence <br>
 Minimum Product Version: 7.0.0

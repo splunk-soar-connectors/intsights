@@ -4,7 +4,7 @@
     "description": "This app integrates with IntSights Cyber Intelligence",
     "type": "threat intel",
     "main_module": "intsights_connector.py",
-    "app_version": "4.2.3",
+    "app_version": "4.2.4",
     "product_vendor": "IntSights",
     "product_name": "IntSights Cyber Intelligence",
     "product_version_regex": ".*",
@@ -1179,7 +1179,7 @@
             ]
         }
     ],
-    "utctime_updated": "2026-08-04T00:10:59.349817Z",
+    "utctime_updated": "2026-12-31T04:21:34.846699Z",
     "pip313_dependencies": {
         "wheel": [
             {
