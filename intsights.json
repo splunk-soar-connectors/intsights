@@ -11,7 +11,7 @@
     "fips_compliant": true,
     "logo": "logo_intsights.svg",
     "logo_dark": "logo_intsights_dark.svg",
-    "min_phantom_version": "5.4.0",
+    "min_phantom_version": "7.0.0",
     "publisher": "IntSights",
     "package_name": "phantom_intsights",
     "contributors": [
@@ -26,7 +26,7 @@
         }
     ],
     "license": "Copyright (c) 2019-2026 IntSights Cyber Intelligence Ltd.",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "consolidate_widgets": false,
     "configuration": {
         "account_id": {
@@ -1179,14 +1179,6 @@
             ]
         }
     ],
-    "pip39_dependencies": {
-        "wheel": [
-            {
-                "module": "chardet",
-                "input_file": "wheels/shared/chardet-3.0.4-py2.py3-none-any.whl"
-            }
-        ]
-    },
     "utctime_updated": "2026-08-04T00:10:59.349817Z",
     "pip313_dependencies": {
         "wheel": [

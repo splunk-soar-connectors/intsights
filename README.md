@@ -4,7 +4,7 @@ Publisher: IntSights <br>
 Connector Version: 4.2.3 <br>
 Product Vendor: IntSights <br>
 Product Name: IntSights Cyber Intelligence <br>
-Minimum Product Version: 5.4.0
+Minimum Product Version: 7.0.0
 
 This app integrates with IntSights Cyber Intelligence
 
